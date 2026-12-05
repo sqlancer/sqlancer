@@ -3,6 +3,7 @@ package sqlancer.duckdb.gen;
 import sqlancer.Randomly;
 import sqlancer.common.query.ExpectedErrors;
 import sqlancer.common.query.SQLQueryAdapter;
+import sqlancer.duckdb.DuckDBBugs;
 import sqlancer.duckdb.DuckDBErrors;
 import sqlancer.duckdb.DuckDBProvider.DuckDBGlobalState;
 import sqlancer.duckdb.DuckDBSchema.DuckDBCompositeDataType;
@@ -62,6 +63,9 @@ public final class DuckDBAlterTableGenerator {
             errors.add("Cannot drop column: table only has one column remaining!");
             errors.add("because there is a CHECK constraint that depends on it");
             errors.add("because there is a UNIQUE constraint that depends on it");
+            if (DuckDBBugs.bugDropPrimaryKeyColumn) {
+                errors.add("does not have a column named");
+            }
             break;
         default:
             throw new AssertionError(action);
