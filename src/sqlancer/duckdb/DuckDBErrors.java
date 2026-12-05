@@ -19,6 +19,7 @@ public final class DuckDBErrors {
         errors.add("Could not convert string");
         errors.add("ORDER term out of range - should be between ");
         errors.add("You might need to add explicit type casts.");
+        errors.add("No columns found to join on in NATURAL JOIN"); // columns can be dropped by ALTER TABLE
         errors.add("can't be cast because the value is out of range for the destination type");
         errors.add("field value out of range");
         errors.add("Unimplemented type for cast");
