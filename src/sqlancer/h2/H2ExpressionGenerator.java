@@ -5,6 +5,7 @@ import java.util.stream.Collectors;
 
 import sqlancer.Randomly;
 import sqlancer.common.ast.BinaryOperatorNode.Operator;
+import sqlancer.common.gen.NoRECGenerator;
 import sqlancer.common.gen.TLPWhereGenerator;
 import sqlancer.common.gen.UntypedExpressionGenerator;
 import sqlancer.common.schema.AbstractTables;
@@ -28,7 +29,8 @@ import sqlancer.h2.ast.H2UnaryPostfixOperation;
 import sqlancer.h2.ast.H2UnaryPrefixOperation;
 
 public class H2ExpressionGenerator extends UntypedExpressionGenerator<H2Expression, H2Column>
-        implements TLPWhereGenerator<H2Select, H2Join, H2Expression, H2Table, H2Column> {
+        implements NoRECGenerator<H2Select, H2Join, H2Expression, H2Table, H2Column>,
+        TLPWhereGenerator<H2Select, H2Join, H2Expression, H2Table, H2Column> {
 
     private final H2GlobalState globalState;
     private List<H2Table> tables;
@@ -348,8 +350,7 @@ public class H2ExpressionGenerator extends UntypedExpressionGenerator<H2Expressi
     }
 
     @Override
-    public TLPWhereGenerator<H2Select, H2Join, H2Expression, H2Table, H2Column> setTablesAndColumns(
-            AbstractTables<H2Table, H2Column> tables) {
+    public H2ExpressionGenerator setTablesAndColumns(AbstractTables<H2Table, H2Column> tables) {
         this.columns = tables.getColumns();
         this.tables = tables.getTables();
 
@@ -387,5 +388,26 @@ public class H2ExpressionGenerator extends UntypedExpressionGenerator<H2Expressi
         }
         return Randomly.nonEmptySubset(this.columns).stream().map(c -> new H2ColumnReference(c))
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public String generateOptimizedQueryString(H2Select select, H2Expression whereCondition,
+            boolean shouldUseAggregate) {
+        if (shouldUseAggregate) {
+            select.setFetchColumns(List.of(new H2ColumnReference(new H2Column("COUNT(*)", null))));
+        } else {
+            select.setFetchColumns(columns.stream().map(c -> new H2ColumnReference(c)).collect(Collectors.toList()));
+        }
+        select.setWhereClause(whereCondition);
+        return select.asString();
+    }
+
+    @Override
+    public String generateUnoptimizedQueryString(H2Select select, H2Expression whereCondition) {
+        // evaluate the predicate for every row in the projection, so that it cannot be used to filter rows early
+        String count = "CASE WHEN " + H2ToStringVisitor.asString(whereCondition) + " THEN 1 ELSE 0 END AS count";
+        select.setFetchColumns(List.of(new H2ColumnReference(new H2Column(count, null))));
+        select.setWhereClause(null);
+        return "SELECT SUM(count) FROM (" + select.asString() + ") AS res";
     }
 }
