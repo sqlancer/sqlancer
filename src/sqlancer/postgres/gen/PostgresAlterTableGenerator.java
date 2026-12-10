@@ -375,6 +375,7 @@ public class PostgresAlterTableGenerator {
             case SET_WITHOUT_CLUSTER:
                 sb.append("SET WITHOUT CLUSTER");
                 errors.add("cannot mark index clustered in partitioned table");
+                errors.add("cannot be performed on relation");
                 break;
             case SET_WITH_OIDS:
                 errors.add("is an identity column");

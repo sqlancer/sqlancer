@@ -153,6 +153,7 @@ public final class PostgresCommon {
         errors.add("invalid memory alloc request size"); // repeat
 
         errors.add("negative substring length not allowed"); // substr
+        errors.add("field position must not be zero"); // split_part
         errors.add("invalid mask length"); // set_masklen
 
         return errors;
