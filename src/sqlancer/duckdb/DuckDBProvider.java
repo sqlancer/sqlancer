@@ -24,6 +24,7 @@ import sqlancer.duckdb.DuckDBProvider.DuckDBGlobalState;
 import sqlancer.duckdb.gen.DuckDBDeleteGenerator;
 import sqlancer.duckdb.gen.DuckDBIndexGenerator;
 import sqlancer.duckdb.gen.DuckDBInsertGenerator;
+import sqlancer.duckdb.gen.DuckDBMergeGenerator;
 import sqlancer.duckdb.gen.DuckDBRandomQuerySynthesizer;
 import sqlancer.duckdb.gen.DuckDBTableGenerator;
 import sqlancer.duckdb.gen.DuckDBUpdateGenerator;
@@ -44,6 +45,7 @@ public class DuckDBProvider extends SQLProviderAdapter<DuckDBGlobalState, DuckDB
         ANALYZE((g) -> new SQLQueryAdapter("ANALYZE;")), //
         DELETE(DuckDBDeleteGenerator::generate), //
         UPDATE(DuckDBUpdateGenerator::getQuery), //
+        MERGE(DuckDBMergeGenerator::getQuery), //
         CREATE_VIEW(DuckDBViewGenerator::generate), //
         EXPLAIN((g) -> {
             ExpectedErrors errors = new ExpectedErrors();
@@ -85,6 +87,8 @@ public class DuckDBProvider extends SQLProviderAdapter<DuckDBGlobalState, DuckDB
             return r.getInteger(0, 2);
         case DELETE:
             return r.getInteger(0, globalState.getDbmsSpecificOptions().maxNumDeletes + 1);
+        case MERGE:
+            return r.getInteger(0, globalState.getDbmsSpecificOptions().maxNumMerges + 1);
         case CREATE_VIEW:
             return r.getInteger(0, globalState.getDbmsSpecificOptions().maxNumViews + 1);
         default:
