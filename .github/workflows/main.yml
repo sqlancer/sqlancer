@@ -300,6 +300,7 @@ jobs:
         run: |
           mvn -Djacoco.skip=true -Dtest=TestDuckDBTLP test
           mvn -Djacoco.skip=true -Dtest=TestDuckDBNoREC test
+          mvn -Djacoco.skip=true -Dtest=TestDuckDBMerge test
 
   h2:
     name: DBMS Tests (H2)
