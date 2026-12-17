@@ -42,7 +42,7 @@ public final class DuckDBErrors {
         errors.add("Date out of range");
 
         // collate
-        errors.add("Cannot combine types with different collation!");
+        errors.add("Cannot combine types with different collation"); // 2.0 dropped the trailing "!"
         errors.add("collations are only supported for type varchar");
         errors.add("COLLATE can only be applied to varchar columns");
 
@@ -105,6 +105,7 @@ public final class DuckDBErrors {
         errors.add("Could not choose a best candidate function for the function call"); // monthname
         errors.add("expected a numeric precision field"); // ROUND
         errors.add("with non-constant precision is not supported"); // ROUND
+        errors.add("argument in function \"round\" must be a constant expression"); // ROUND, since 2.0
 
         return errors;
     }
