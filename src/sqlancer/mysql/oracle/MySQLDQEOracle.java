@@ -60,6 +60,9 @@ public class MySQLDQEOracle extends DQEBase<MySQLGlobalState> implements TestOra
     @Override
     public String generateSelectStatement(AbstractTables<?, ?> tables, String tableName, String whereClauseStr) {
         operateOnSingleTable = tables.getTables().size() == 1;
+        generateOrderBy = false;
+        generateLimit = false;
+        orderColumns.clear();
         List<String> selectColumns = new ArrayList<>();
         MySQLTables mySQLTables = (MySQLTables) tables;
         for (MySQLTable table : mySQLTables.getTables()) {
