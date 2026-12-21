@@ -123,8 +123,8 @@ public final class HSQLDBExpressionGenerator extends
 
     @Override
     protected HSQLDBExpression generateColumn(HSQLDBSchema.HSQLDBCompositeDataType type) {
-        HSQLDBSchema.HSQLDBColumn column = Randomly
-                .fromList(columns.stream().filter(c -> c.getType() == type).collect(Collectors.toList()));
+        HSQLDBSchema.HSQLDBColumn column = Randomly.fromList(
+                columns.stream().filter(c -> c.getType().getType() == type.getType()).collect(Collectors.toList()));
         return new HSQLDBColumnReference(column);
     }
 
@@ -135,7 +135,7 @@ public final class HSQLDBExpressionGenerator extends
 
     @Override
     protected boolean canGenerateColumnOfType(HSQLDBSchema.HSQLDBCompositeDataType type) {
-        return columns.stream().anyMatch(c -> c.getType() == type);
+        return columns.stream().anyMatch(c -> c.getType().getType() == type.getType());
     }
 
     public enum HSQLDBBinaryLogicalOperator implements BinaryOperatorNode.Operator {
