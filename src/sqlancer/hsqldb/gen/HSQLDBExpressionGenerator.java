@@ -107,8 +107,10 @@ public final class HSQLDBExpressionGenerator extends
         BinaryOperatorNode.Operator op;
         switch (expr) {
         case BINARY_LOGICAL:
-        case BINARY_ARITHMETIC:
             op = HSQLDBExpressionGenerator.HSQLDBBinaryLogicalOperator.getRandom();
+            break;
+        case BINARY_ARITHMETIC:
+            op = HSQLDBDBBinaryArithmeticOperator.getRandom();
             break;
         case BINARY_COMPARISON:
             op = HSQLDBDBBinaryComparisonOperator.getRandom();
